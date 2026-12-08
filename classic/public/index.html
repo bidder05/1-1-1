@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>111 Classic</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="banner" class="banner hidden"></div>
+
+  <!-- Screen 1: start or join a game -->
+  <section id="screen-lobby" class="screen">
+    <p class="muted" style="letter-spacing:2px;text-transform:uppercase;margin:0">111 · Classic</p>
+    <h1>111 Classic</h1>
+    <p class="muted">Two players. One room code.</p>
+    <button id="btn-create" class="big primary">Create a new game</button>
+    <div class="divider">or</div>
+    <input id="input-code" maxlength="4" placeholder="Room code" autocomplete="off" />
+    <button id="btn-join" class="big">Join game</button>
+  </section>
+
+  <!-- Screen 2: waiting for the friend to join -->
+  <section id="screen-waiting" class="screen hidden">
+    <h2>Waiting for your friend</h2>
+    <div class="code" id="wait-code"></div>
+    <p class="muted">Send this link to your friend:</p>
+    <div class="linkbox" id="wait-link"></div>
+    <button id="btn-copy" class="big">Copy link</button>
+  </section>
+
+  <!-- Screen 3: the game -->
+  <section id="screen-game" class="screen hidden">
+    <header class="topbar">
+      <span id="round-label"></span>
+      <span id="purse-label"></span>
+    </header>
+
+    <div class="turn" id="turn-label"></div>
+
+    <div class="lobbies">
+      <div class="lobby party" id="party-lobby">
+        <div class="lobby-title" id="party-title">Party's Lobby</div>
+        <div class="coin party" id="party-coin"></div>
+        <div class="tokens-won" id="party-tokens"></div>
+        <div class="dots" id="party-skips"></div>
+      </div>
+      <div class="lobby you" id="you-lobby">
+        <div class="lobby-title">Your Lobby</div>
+        <div class="coin you" id="you-coin"></div>
+        <div class="tokens-won" id="you-tokens"></div>
+        <div class="dots" id="you-skips"></div>
+      </div>
+    </div>
+
+    <div class="upcoming" id="upcoming"></div>
+
+    <div class="token-wrap">
+      <div class="token" id="token"></div>
+    </div>
+
+    <div class="hand-title">Your coins</div>
+    <div class="hand" id="hand"></div>
+    <button id="btn-confirm" class="big primary" disabled>Place bid</button>
+  </section>
+
+  <!-- Final screen, shown on top of the game -->
+  <section id="screen-end" class="screen overlay hidden">
+    <div class="end-card">
+      <h2 id="end-title"></h2>
+      <p id="end-detail" class="muted"></p>
+      <button id="btn-again" class="big primary">Play again</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

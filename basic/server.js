@@ -1,0 +1,157 @@
+// Coin Bidding Game server. Start it with: npm start
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+
+const PORT = process.env.PORT || 3000;
+const BID_MS = +process.env.BID_MS || 10000, PAUSE_MS = +process.env.PAUSE_MS || 10000, ROUNDS = 21, MAX_SKIPS = 4;
+const rooms = new Map();
+
+const T = { html: 'text/html; charset=utf-8', png: 'image/png', json: 'application/json' };
+const FILES = {
+  '/': ['index.html', T.html], '/index.html': ['index.html', T.html], '/privacy': ['privacy.html', T.html],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], '/sw.js': ['sw.js', 'text/javascript'],
+  '/icon-192.png': ['icon-192.png', T.png], '/icon-512.png': ['icon-512.png', T.png], '/icon-maskable-512.png': ['icon-maskable-512.png', T.png],
+  '/.well-known/assetlinks.json': ['assetlinks.json', T.json]
+};
+const server = http.createServer((req, res) => {
+  const f = FILES[req.url.split('?')[0]];
+  let body = null;
+  if (f) { try { body = fs.readFileSync(path.join(__dirname, f[0])); } catch (e) {} }
+  if (!body) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'Content-Type': f[1], 'Cache-Control': 'no-cache' });
+  res.end(body);
+});
+const wss = new WebSocketServer({ server, maxPayload: 1024 });
+
+const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const newCoins = () => { const c = [1, 1, 1]; for (let v = 2; v <= 10; v++) c.push(v, v); return c; };
+const newCode = () => {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c;
+  do { c = ''; for (let i = 0; i < 4; i++) c += abc[crypto.randomInt(abc.length)]; } while (rooms.has(c));
+  return c;
+};
+const newPlayer = ws => ({ token: crypto.randomUUID(), ws, coins: newCoins(), tokens: 0, skips: 0, shown: 0 });
+
+// What one player is allowed to see. The opponent's coins and bids are never included.
+function view(room, me) {
+  const v = { t: 'state', code: room.code, phase: room.phase, round: room.round, rounds: ROUNDS };
+  if (room.phase === 'waiting') return v;
+  const i = room.players.indexOf(me), o = room.players[1 - i], bidding = room.phase === 'bidding';
+  Object.assign(v, {
+    you: i === 0 ? 'A' : 'B',
+    coins: [...me.coins].sort((a, b) => a - b),
+    tokens: { you: me.tokens, opp: o.tokens },
+    skips: { you: me.shown, opp: o.shown }, maxSkips: MAX_SKIPS,
+    first: room.first === i ? 'you' : 'opp',
+    turn: bidding ? (room.turn === i ? 'you' : 'opp') : null,
+    left: bidding || room.phase === 'between' ? Math.max(0, room.deadline - Date.now()) : 0,
+    total: bidding ? BID_MS : PAUSE_MS
+  });
+  if (room.last) v.last = { round: room.last.round, winner: room.last.winner === i ? 'you' : 'opp', bid: room.last.bid, tie: room.last.tie };
+  if (room.phase === 'over') {
+    const r = room.over;
+    v.over = { result: r.draw ? 'draw' : r.winner === i ? 'win' : 'lose', elim: r.elim === undefined ? null : r.elim === i ? 'you' : 'opp' };
+  }
+  return v;
+}
+const broadcast = room => room.players.forEach(p => send(p.ws, view(room, p)));
+
+function start(room) {
+  if (Math.random() < 0.5) room.players.reverse(); // random who is A (index 0) and B (index 1)
+  room.first = 0; room.round = 0; room.phase = 'between'; room.deadline = Date.now() + PAUSE_MS;
+  broadcast(room);
+  room.timer = setTimeout(() => startRound(room), PAUSE_MS);
+}
+function startRound(room) {
+  if (room.phase === 'over') return;
+  room.round++; room.phase = 'bidding'; room.bids = [null, null]; room.turn = room.first;
+  startTurn(room); broadcast(room);
+}
+function startTurn(room) {
+  clearTimeout(room.timer);
+  room.deadline = Date.now() + BID_MS;
+  const who = room.turn;
+  room.timer = setTimeout(() => timeout(room, who), BID_MS);
+}
+function timeout(room, who) {
+  if (room.phase !== 'bidding' || room.turn !== who) return;
+  const p = room.players[who];
+  if (++p.skips > MAX_SKIPS) return endGame(room, who); // 5th skip: eliminated, round not scored
+  place(room, who, Math.min(...p.coins)); // auto-bid the smallest coin
+}
+function place(room, who, coin) {
+  clearTimeout(room.timer);
+  const p = room.players[who];
+  p.coins.splice(p.coins.indexOf(coin), 1);
+  room.bids[who] = coin;
+  if (who === room.first) { room.turn = 1 - who; startTurn(room); broadcast(room); }
+  else resolve(room);
+}
+function resolve(room) {
+  const f = room.first, s = 1 - f, tie = room.bids[f] === room.bids[s];
+  const w = room.bids[f] >= room.bids[s] ? f : s; // a tie goes to the first bidder
+  room.players[w].tokens++;
+  room.players.forEach(p => { p.shown = p.skips; }); // skip counters change only when a round is complete
+  room.last = { round: room.round, winner: w, bid: room.bids[w], tie }; // only the winning coin is revealed
+  room.first = tie ? f : s; // next round: the other player bids first, unless it was a tie
+  room.bids = [null, null];
+  if (room.round >= ROUNDS) return endGame(room, null);
+  room.phase = 'between'; room.turn = null; room.deadline = Date.now() + PAUSE_MS; broadcast(room);
+  room.timer = setTimeout(() => startRound(room), PAUSE_MS);
+}
+function endGame(room, elim) {
+  clearTimeout(room.timer); room.phase = 'over'; room.turn = null;
+  room.players.forEach(p => { p.shown = p.skips; });
+  const [a, b] = room.players;
+  if (elim !== null) room.over = room.players[1 - elim].tokens === 0 ? { draw: true, elim } : { winner: 1 - elim, elim };
+  else room.over = a.tokens === b.tokens ? { draw: true } : { winner: a.tokens > b.tokens ? 0 : 1 };
+  broadcast(room);
+}
+
+function join(ws, m) {
+  const room = rooms.get(String(m.code || '').toUpperCase().trim());
+  if (!room) return send(ws, { t: 'err', m: 'Game not found. Check the code.', reset: true });
+  room.touched = Date.now();
+  let me = room.players.find(p => p.token === m.token);
+  if (me) { // reconnecting: put the player back exactly where they were
+    if (me.ws && me.ws !== ws) { send(me.ws, { t: 'err', m: 'This game was opened in another window.', fatal: true }); me.ws.close(); }
+    me.ws = ws;
+  } else if (room.players.length < 2) { me = newPlayer(ws); room.players.push(me); }
+  else return send(ws, { t: 'err', m: 'That game already has two players.', reset: true });
+  ws.room = room; ws.me = me;
+  send(ws, { t: 'joined', code: room.code, token: me.token });
+  if (room.players.length === 2 && room.phase === 'waiting') start(room); else send(ws, view(room, me));
+}
+function create(ws) {
+  const room = { code: newCode(), players: [], phase: 'waiting', round: 0, touched: Date.now() };
+  rooms.set(room.code, room);
+  join(ws, { code: room.code });
+}
+function bid(ws, m) {
+  const room = ws.room, me = ws.me;
+  if (!room || room.phase !== 'bidding') return;
+  const who = room.players.indexOf(me);
+  if (room.turn !== who || !me.coins.includes(m.coin)) return send(ws, view(room, me));
+  place(room, who, m.coin);
+}
+
+wss.on('connection', ws => {
+  ws.alive = true;
+  ws.on('pong', () => { ws.alive = true; });
+  ws.on('message', raw => {
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (ws.room) ws.room.touched = Date.now();
+    if (m.t === 'create' && !ws.room) create(ws);
+    else if (m.t === 'join' && !ws.room) join(ws, m);
+    else if (m.t === 'bid') bid(ws, m);
+  });
+  ws.on('close', () => { if (ws.me && ws.me.ws === ws) ws.me.ws = null; });
+});
+
+setInterval(() => {
+  wss.clients.forEach(ws => { if (!ws.alive) return ws.terminate(); ws.alive = false; ws.ping(); });
+  rooms.forEach((r, code) => { if (Date.now() - r.touched > 30 * 60 * 1000) { clearTimeout(r.timer); rooms.delete(code); } });
+}, 20000);
+
+server.listen(PORT, () => console.log('Game running at http://localhost:' + PORT));

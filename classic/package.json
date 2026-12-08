@@ -1,0 +1,13 @@
+{
+  "name": "bidder-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Bidder version 2 - two-player online coin bidding game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
