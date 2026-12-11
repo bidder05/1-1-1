@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D12">
+<title>111 Classic</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{min-height:100dvh;font-family:Manrope,system-ui,sans-serif;color:#EDEAE3;text-align:center;background-color:#0B0D12;background-image:radial-gradient(70% 38% at 50% 46%,rgba(201,162,90,.10),transparent 70%),radial-gradient(120% 70% at 50% 0%,#1C2029 0%,#0B0D12 55%,#050608 100%);background-attachment:fixed}
+button,input{font:inherit;border:0;margin:0}
+.screen{max-width:430px;min-height:100dvh;margin:0 auto;padding:28px 24px;display:flex;flex-direction:column;gap:22px}
+.panel{border:1px solid rgba(201,162,90,.22);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 44px rgba(0,0,0,.5)}
+.gold{height:56px;width:100%;border-radius:28px;background:linear-gradient(180deg,#FBF1D3 0%,#E0BD72 24%,#C9A25A 56%,#8A6A2E 100%);box-shadow:0 12px 26px rgba(201,162,90,.28),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.25);color:#0A0C10;font:700 13px Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase}
+.gold:disabled{background:linear-gradient(#3a3f4a,#262a33);color:#7F8794;box-shadow:none}
+.gold:active:not(:disabled){transform:translateY(2px)}
+.gold.ghost{background:transparent;border:1px solid rgba(201,162,90,.5);color:#E6C97F;box-shadow:none}
+.gt,.ord,.who{background-clip:text;-webkit-background-clip:text;color:transparent}
+.gt{background-image:linear-gradient(#FFF3CF,#C9A25A 62%,#8A6A2E)}
+h1{font:300 60px/1 'Cormorant Garamond',Georgia,serif;margin:18px 0 6px}
+.dim{color:#7F8794;font-size:14px}.err{color:#F27C77;min-height:1.4em;font-size:14px}
+#join{width:100%;height:56px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid rgba(201,162,90,.35);color:#F7E9C0;font:500 30px 'Cormorant Garamond',Georgia,serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;margin:6px 0}
+.code{font:300 76px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.12em;margin:18px 0}
+details{margin-top:18px;padding:10px 14px;text-align:left;font-size:13px;line-height:1.55;color:#9AA3B2}
+summary{cursor:pointer;font-weight:700;color:#C9A25A}
+#net{position:fixed;top:0;left:0;right:0;z-index:5;padding:8px;background:#8A6A2E;color:#fff;font-size:13px}
+/* game screen */
+.board{flex:1;min-height:480px;display:grid;grid-template-columns:112px 1fr}
+.lobbies{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 6px;border-right:1px solid rgba(201,162,90,.18)}
+.lobby{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lab{font:600 9px/1.5 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7F8794}
+.won{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:20px;font-size:10px;color:#7F8794}
+.tk{display:inline-block;width:16px;height:22px;border-radius:4px;background:linear-gradient(135deg,#F4F7FB,#8C9AAE 40%,#566173 70%,#DDE3EC);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.45)}
+.tk::after{content:"";display:block;box-sizing:border-box;margin:4px 3px;height:calc(100% - 8px);border:1px solid rgba(11,13,18,.55);border-radius:2px}
+.tk.au{width:18px;height:25px;background:linear-gradient(135deg,#FBF1D3,#C9A25A 38%,#7D5A26 68%,#E6C97F);box-shadow:0 3px 6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.45)}
+.rim{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.rim.r{background:repeating-conic-gradient(#C0414B 0 5deg,#5E0E16 5deg 10deg);box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 24px rgba(163,32,42,.40)}
+.rim.g{background:repeating-conic-gradient(#BFE6FF 0 5deg,#2F6FA3 5deg 10deg);box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 24px rgba(124,196,245,.35)}
+.face{--p:100%;position:relative;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.face.r{background:radial-gradient(circle at 35% 30%,#E08A8E,#A3202A 55%,#5E0E16);box-shadow:inset 0 0 0 2px #3E0A10,inset 0 0 0 5px rgba(255,170,175,.4);color:#FFE9E9}
+.face.g{background:radial-gradient(circle at 35% 30%,#E6F6FF,#7CC4F5 55%,#2F78B0);box-shadow:inset 0 0 0 2px #1F5A8A,inset 0 0 0 5px rgba(230,246,255,.5);color:#06243C}
+.face.low{animation:pulse .6s infinite}
+.hash{font:600 32px/1 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.wt{font:600 11px/1.1 Manrope,sans-serif;display:flex;flex-direction:column;align-items:center}
+.wt span{font:700 18px/.5 Georgia,serif;letter-spacing:.06em}
+.tm{font:600 30px/1 'Cormorant Garamond',Georgia,serif}
+.arc{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(#06243C 0 var(--p),rgba(6,36,60,.18) var(--p));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.skips{display:flex;align-items:center;gap:6px}
+.skips>span:first-child{font:600 9px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7F8794}
+.dots{display:flex;gap:5px}
+.d{display:block;width:8px;height:8px;border-radius:50%;border:1.5px solid #8C9AAE}
+.d.on{background:#8C9AAE}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+.coming{position:absolute;top:18px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bigtk{position:relative;overflow:hidden;width:min(176px,100%);aspect-ratio:4/5;border-radius:18px;container-type:inline-size;background:linear-gradient(135deg,#FBF1D3,#C9A25A 28%,#7D5A26 52%,#E6C97F 74%,#8A6A2E);box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 46px rgba(201,162,90,.22),inset 0 0 0 1px rgba(255,255,255,.35)}
+.rv{position:absolute;z-index:2;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3CF,#8A6A2E);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rv.a{left:7px;top:7px}.rv.b{right:7px;top:7px}.rv.c{left:7px;bottom:7px}.rv.d{right:7px;bottom:7px}
+.bezel{position:absolute;inset:6px;border-radius:13px;background:linear-gradient(160deg,#F7E9C0,#C9A25A 50%,#F7E9C0);box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.45)}
+.inner{position:absolute;inset:5px;border-radius:9px;background:radial-gradient(120% 80% at 50% 20%,#232835,#0B0D12 72%);box-shadow:inset 0 4px 14px rgba(0,0,0,.8),0 0 0 1px rgba(201,162,90,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.inner::before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,162,90,.4);border-radius:5px;pointer-events:none}
+.ord{font:300 80px/.9 'Cormorant Garamond',Georgia,serif;font-size:46cqw;background-image:linear-gradient(#FFF3CF,#C9A25A 62%,#8A6A2E)}
+.ord span{display:inline-block;vertical-align:top;margin:9cqw 0 0 2px;font-size:15cqw;line-height:1}
+.who{font:300 56px/.9 'Cormorant Garamond',Georgia,serif;font-size:30cqw}
+.who.g{background-image:linear-gradient(#E3F4FF,#7CC4F5 62%,#2E7DB8)}
+.who.r{background-image:linear-gradient(#F3A3A8,#C42E3A 58%,#8E1722)}
+.cap{font:600 10px/1 Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#C9A25A}
+.sm{font:600 10px/1.3 Manrope,sans-serif;color:#9AA3B2}
+.hand{padding:16px 14px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 0;justify-items:center}
+.c{width:56px;height:56px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.22)}
+.c b{font:500 24px/1 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.c.g{background:radial-gradient(circle at 35% 28%,#DFF3FF,#7CC4F5 48%,#3B8CC7);color:#06243C}
+.c.r{background:radial-gradient(circle at 35% 28%,#D9777D,#A3202A 48%,#6E0F18);color:#FFE9E9}
+.c.r b,.face.r .hash{text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.c.sel{box-shadow:0 0 0 2px #0B0D12,0 0 0 4px #C9A25A,0 0 22px rgba(201,162,90,.5),0 6px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.22)}
+.c:disabled{opacity:.5}
+#end{position:fixed;inset:0;z-index:4;background:rgba(5,6,8,.84);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .4s}
+#card{width:100%;max-width:340px;padding:30px 24px;display:flex;flex-direction:column;gap:12px;background-color:#12151c}
+#endMsg{font-size:64px;margin:0}
+@keyframes pulse{50%{opacity:.65}}
+#fx{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.cf{position:absolute;width:8px;height:12px;border-radius:2px}
+.fly{position:fixed;z-index:6;margin:0}
+.bigtk.flip{animation:flipy .8s}
+.bigtk.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:shine 1s .15s forwards;pointer-events:none;z-index:3}
+.lobby.glow .rim{animation:glowp .9s 2}
+@keyframes flipy{0%{transform:perspective(700px) rotateY(0);animation-timing-function:ease-in}49.9%{transform:perspective(700px) rotateY(90deg)}50.1%{transform:perspective(700px) rotateY(-90deg);animation-timing-function:ease-out}100%{transform:perspective(700px) rotateY(0)}}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes glowp{50%{filter:brightness(1.5) drop-shadow(0 0 16px #C9A25A)}}
+@keyframes fade{from{opacity:0}}
+/* ===== Classic layout (matches the approved designs) ===== */
+.screen{gap:16px;padding:22px 16px}
+.lobby{display:flex;align-items:stretch;justify-content:space-between;gap:8px;padding:14px 14px;border-radius:22px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 36px rgba(0,0,0,.45)}
+.lobby.party{border:1px solid rgba(200,60,80,.45)}
+.lobby.you{border:1px solid rgba(90,160,220,.45)}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
+.side.end{flex:0 0 auto;align-items:center;justify-content:space-between}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:0 4px}
+.lab{font:700 11px/1 Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.party .lab{color:#F07A86}
+.you .lab{color:#7CC4F5}
+.cnt{display:flex;align-items:flex-start;gap:8px}
+.cnt b{font:700 24px/1 Manrope,sans-serif;min-width:14px;color:#EDEAE3}
+.won{display:grid;grid-template-columns:repeat(4,14px);gap:4px;align-content:start}
+.won .tk{width:14px;height:20px}
+.mid svg{width:26px;height:26px;stroke:#8C9AAE;fill:none;stroke-width:1.6}
+.purse{font:800 30px/1 Manrope,sans-serif;color:#EDEAE3}
+.batt{position:relative;width:62px;height:26px;border:2px solid #8C9AAE;border-radius:6px;padding:3px;margin-top:4px}
+.batt::after{content:"";position:absolute;right:-6px;top:6px;width:4px;height:10px;background:#8C9AAE;border-radius:0 2px 2px 0}
+#battFill{display:block;height:100%;width:0;border-radius:3px;transition:width .4s}
+#battFill.bat-g{background:#4CC36F}
+#battFill.bat-y{background:#F4C430}
+#battFill.bat-r{background:#E5484D}
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.coming{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:24px;margin:2px 0 4px}
+.coming .tk{width:10px;height:14px;border-radius:3px}
+.coming .tk::after{margin:3px 2px}
+.bigtk{width:min(260px,74vw);aspect-ratio:4/3}
+.chip{margin-top:-6px;padding:7px 16px;border-radius:999px;background:linear-gradient(#A8DBFF,#4AA3E8);color:#06243C;font:700 11px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 6px 16px rgba(74,163,232,.35)}
+.hand{padding:0;background:none;border:0;box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:14px 22px}
+.c{width:56px;height:56px}
+.c.g{background:radial-gradient(circle at 35% 28%,#9BF0B4,#2FBF5B 50%,#17743A);color:#06200F;border:1px solid rgba(255,255,255,.35)}
+.c.g b{color:#06200F;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.c.r{background:radial-gradient(circle at 35% 28%,#D9777D,#A3202A 48%,#6E0F18);color:#FFE9E9}
+.c.sel{box-shadow:0 0 0 3px #0B0D12,0 0 0 5px #7CC4F5,0 0 22px rgba(124,196,245,.55),0 6px 12px rgba(0,0,0,.45)}
+.place{height:56px;width:100%;border-radius:28px;border:0;background:linear-gradient(#A8DBFF,#3E9BE0 70%,#2F78B0);color:#06243C;font:700 15px/1 Manrope,sans-serif;letter-spacing:.04em;box-shadow:0 12px 26px rgba(62,155,224,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.place:disabled{background:linear-gradient(#3a3f4a,#262a33);color:#6B7585;box-shadow:none}
+#gerr{margin:0}
+#net[hidden]{display:none}
+</style></head><body>
+<div id="net">Connecting…</div>
+
+<section id="lobby" class="screen" hidden>
+  <h1 class="gt">111 Classic</h1>
+  <p class="dim" style="margin:0 0 18px">Outbid your friend over 21 rounds.</p>
+  <button id="create" class="gold">Create a game</button>
+  <p class="dim" style="margin:6px 0 0">or join with a code</p>
+  <input id="join" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off">
+  <button id="joinBtn" class="gold ghost">Join game</button>
+  <p id="err" class="err"></p>
+  <details class="panel"><summary>How to play</summary>
+    Each round, one token is up for grabs. Secretly pick a coin from 1 to 10 to bid. Coins can be used again and again, but you only have a purse of 111. You can't use a coin bigger than what is left in your purse. The higher coin wins the token. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, a 1 is played and it counts as a skip. A 5th skip loses the game. If one purse runs out first, the other player takes the remaining tokens, paying 1 from their purse for each one. After round 21, the most tokens wins.
+  </details>
+  <p class="dim" style="margin-top:22px"><a href="/privacy" style="color:#C9A25A">Privacy policy</a></p>
+</section>
+
+<section id="wait" class="screen" hidden>
+  <h1 class="gt">Invite your friend</h1>
+  <div class="code gt" id="code"></div>
+  <button id="share" class="gold">Share invite link</button>
+  <p class="dim">Waiting for your friend to join…</p>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="lobby party" id="lobbyO">
+    <div class="side">
+      <span class="lab">Party's Lobby</span>
+      <div class="cnt"><b id="nO">0</b><div class="won" id="wO"></div></div>
+    </div>
+    <div class="mid">
+      <svg viewBox="0 0 26 26"><rect x="2" y="6" width="22" height="14" rx="2"/><circle cx="13" cy="13" r="3.2"/><circle cx="6" cy="13" r=".8"/><circle cx="20" cy="13" r=".8"/></svg>
+      <div class="batt"><i id="battFill" class="bat-g"></i></div>
+    </div>
+    <div class="side end">
+      <div class="rim r"><div class="face r" id="cO"></div></div>
+      <div class="dots" id="skO"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="coming" id="coming"></div>
+    <div class="bigtk"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><div class="bezel"><div class="inner" id="tkIn"></div></div></div>
+    <span class="chip" id="chip" hidden>Bid goes to you</span>
+  </div>
+
+  <div class="lobby you" id="lobbyY">
+    <div class="side">
+      <span class="lab">Your Lobby</span>
+      <div class="cnt"><b id="nY">0</b><div class="won" id="wY"></div></div>
+    </div>
+    <div class="mid">
+      <svg viewBox="0 0 26 26"><rect x="2" y="6" width="22" height="14" rx="2"/><circle cx="13" cy="13" r="3.2"/><circle cx="6" cy="13" r=".8"/><circle cx="20" cy="13" r=".8"/></svg>
+      <b class="purse" id="purseY">111</b>
+    </div>
+    <div class="side end">
+      <div class="rim g"><div class="face g" id="cY"></div></div>
+      <div class="dots" id="skY"></div>
+    </div>
+  </div>
+
+  <div class="hand" id="hand"><div class="grid" id="coins"></div></div>
+  <button id="bid" class="place" type="button">Place Bid</button>
+  <p id="gerr" class="err"></p>
+</section>
+
+<div id="fx"></div>
+<div id="end" hidden><div id="card" class="panel">
+  <h1 id="endMsg" class="gt"></h1><p class="dim" id="endSub" style="margin:0"></p>
+  <button id="again" class="gold">Play again</button>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ws, st = null, sel = null, deadline = 0, dead = false, wasMine = false, celebrated = -1, timers = [];
+const saved = () => { try { return JSON.parse(localStorage.getItem('cb')); } catch (e) { return null; } };
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const show = id => ['lobby', 'wait', 'game'].forEach(x => { $(x).hidden = x !== id; });
+const suf = n => (n % 100 > 10 && n % 100 < 14) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
+const dots = n => Array.from({ length: 4 }, (_, i) => '<i class="d' + (i < n ? ' on' : '') + '"></i>').join('');
+const tiles = (n, c) => n ? ('<i class="tk ' + c + '"></i>').repeat(n) : '';
+const F = {
+  hash: '<b class="hash">#</b>',
+  wait: '<b class="wt">Waiting<span>.....</span></b>',
+  time: '<i class="arc"></i><b class="tm"></b>'
+};
+const qc = new URLSearchParams(location.search).get('c');
+if (qc) $('join').value = qc.slice(0, 4).toUpperCase();
+
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+  ws.onopen = () => {
+    $('net').hidden = true;
+    const s = saved();
+    if (s) send({ t: 'join', code: s.code, token: s.token }); else show('lobby');
+  };
+  ws.onclose = () => {
+    if (dead) return;
+    $('net').hidden = false; $('net').textContent = 'Reconnecting…';
+    setTimeout(connect, 1500);
+  };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'joined') localStorage.setItem('cb', JSON.stringify({ code: m.code, token: m.token }));
+    else if (m.t === 'err') {
+      if (m.fatal) {
+        dead = true;
+        document.body.innerHTML = '<main class="screen"><h1 class="gt">' + m.m + '</h1><button class="gold" onclick="location.reload()">Use this window</button></main>';
+        return;
+      }
+      if (m.reset) { localStorage.removeItem('cb'); st = null; $('end').hidden = true; show('lobby'); }
+      $('err').textContent = m.m; $('gerr').textContent = m.m;
+    } else if (m.t === 'state') {
+      st = m; deadline = Date.now() + m.left; sel = null; $('gerr').textContent = ''; draw();
+    }
+  };
+}
+
+// Coin row: 1 to 10, shrinking as the purse drops (purse 9 shows 1 to 9)
+function paintHand() {
+  const mine = st && st.phase === 'bidding' && st.turn === 'you';
+  const hand = $('coins');
+  hand.innerHTML = '';
+  for (let v = 1; v <= st.maxCoin; v++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'c ' + (st.maxCoin === 1 ? 'r' : 'g') + (v === sel ? ' sel' : '');
+    b.disabled = !mine;
+    b.innerHTML = '<b>' + v + '</b>';
+    b.onclick = () => { sel = v; paintHand(); };
+    hand.appendChild(b);
+  }
+  const bidBtn = $('bid');
+  bidBtn.textContent = sel !== null ? 'Place Bid - ' + sel : 'Place Bid';
+  bidBtn.disabled = !(mine && sel !== null);
+}
+
+function draw() {
+  if (st.phase === 'waiting') { $('code').textContent = st.code; $('end').hidden = true; return show('wait'); }
+  show('game'); timers.forEach(clearTimeout); timers = [];
+  const o = st.over, btw = st.phase === 'between', bid = st.phase === 'bidding', L = st.last;
+  const mine = bid && st.turn === 'you', theirs = bid && st.turn === 'opp', done = (btw && !!L) || !!o;
+  const youBid = done || (bid && st.first === 'you' && st.turn === 'opp');
+  const partyBid = done || (bid && st.first === 'opp' && st.turn === 'you');
+
+  $('nO').textContent = st.tokens.opp; $('wO').innerHTML = tiles(st.tokens.opp, 'au');
+  $('nY').textContent = st.tokens.you; $('wY').innerHTML = tiles(st.tokens.you, 'au');
+  $('skO').innerHTML = dots(st.skips.opp); $('skY').innerHTML = dots(st.skips.you);
+  $('cO').innerHTML = theirs ? F.wait : partyBid ? F.hash : '';
+  $('cY').innerHTML = mine ? F.time : youBid ? F.hash : '';
+  $('cY').classList.remove('low');
+  $('purseY').textContent = st.purse;
+  $('battFill').style.width = st.battery.pct + '%';
+  $('battFill').className = 'bat-' + st.battery.level;
+  $('coming').innerHTML = tiles(Math.max(0, st.rounds - st.round), 'au');
+  $('chip').hidden = !mine;
+
+  const normal = n => '<b class="ord"' + (n > 9 ? ' style="font-size:32cqw"' : '') + '>' + n + '<span>' + suf(n) + '</span></b><span class="cap">Token on Bid</span>';
+  if (o) $('tkIn').innerHTML = '<span class="cap">Game Over</span>';
+  else if (btw && L) seq();
+  else if (btw) $('tkIn').innerHTML = '<span class="cap">Game Starts In</span><b class="ord" id="nx" style="font-size:40cqw"></b><span class="sm">' + (st.first === 'you' ? 'Your' : "Party's") + ' turn to bid first</span>';
+  else $('tkIn').innerHTML = normal(st.round);
+
+  if (mine && !wasMine && navigator.vibrate) navigator.vibrate(80);
+  wasMine = mine;
+
+  $('hand').hidden = !!o;
+  $('bid').hidden = !!o;
+  if (!o) paintHand();
+  if ((btw || o) && L && celebrated !== L.round) { celebrated = L.round; celebrate(L.winner === 'you'); }
+
+  $('end').hidden = !o;
+  if (o) {
+    $('endMsg').textContent = o.result === 'win' ? 'Victory' : o.result === 'lose' ? 'Defeat' : 'Draw';
+    $('endSub').textContent = (o.elim ? (o.elim === 'you' ? 'You reached 5 skips. ' : 'Your opponent reached 5 skips. ') : '') +
+      'Final tokens: You ' + st.tokens.you + ' – Party ' + st.tokens.opp;
+  }
+}
+
+function setFace(html, flip) {
+  const tk = document.querySelector('.bigtk');
+  if (!flip) { $('tkIn').innerHTML = html; return; }
+  tk.classList.remove('flip'); void tk.offsetWidth; tk.classList.add('flip');
+  timers.push(setTimeout(() => { $('tkIn').innerHTML = html; }, 400));
+}
+// After a round: Bid Goes To, then the winning coin only, then Next Turn
+function seq() {
+  const L = st.last, me = L.winner === 'you', nx = st.first === 'you';
+  const faces = [
+    '<span class="cap">Bid Goes To</span><b class="who ' + (me ? 'g' : 'r') + '">' + (me ? 'You' : 'Party') + '</b>',
+    '<span class="cap">Won By Coin</span><b class="ord" style="font-size:40cqw">' + L.bid + '</b>' + (L.tie ? '<span class="sm">Tie · first bidder wins</span>' : ''),
+    '<span class="cap">Next Turn</span><b class="who ' + (nx ? 'g' : 'r') + '">' + (nx ? 'You' : 'Party') + '</b><span class="sm">bids first</span>'
+  ];
+  const step = st.total / 3, el = Math.max(0, st.total - st.left), i0 = Math.min(2, Math.floor(el / step));
+  setFace(faces[i0], el < 600);
+  for (let k = i0 + 1; k < 3; k++) timers.push(setTimeout(() => setFace(faces[k], true), k * step - el));
+}
+
+function celebrate(me) {
+  const tk = document.querySelector('.bigtk'), r = tk.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  tk.classList.remove('shine'); void tk.offsetWidth; tk.classList.add('shine');
+  const cols = me ? ['#FBF1D3', '#C9A25A', '#7CC4F5', '#DFF3FF', '#fff'] : ['#FBF1D3', '#C9A25A', '#A3202A', '#D9777D', '#fff'];
+  for (let i = 0; i < 44; i++) {
+    const p = document.createElement('i'); p.className = 'cf'; p.style.background = cols[i % cols.length];
+    p.style.left = x + 'px'; p.style.top = y + 'px'; $('fx').appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 150, dx = Math.cos(a) * d, dy = Math.sin(a) * d - 60;
+    p.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + Math.random() * 720 + 'deg)', opacity: 1, offset: .55 },
+      { transform: 'translate(' + dx * 1.2 + 'px,' + (dy + 220) + 'px) rotate(' + Math.random() * 1080 + 'deg)', opacity: 0 }
+    ], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+  }
+  const row = $(me ? 'wY' : 'wO'), last = row.lastElementChild;
+  if (last && last.classList.contains('tk')) {
+    last.style.visibility = 'hidden';
+    setTimeout(() => {
+      const to = last.getBoundingClientRect(), f = document.createElement('i');
+      f.className = 'tk au fly'; f.style.left = x - 9 + 'px'; f.style.top = y - 12 + 'px'; $('fx').appendChild(f);
+      f.animate([{ transform: 'scale(3)' }, { transform: 'translate(' + (to.left + to.width / 2 - x) + 'px,' + (to.top + to.height / 2 - y) + 'px) scale(1)' }],
+        { duration: 800, easing: 'ease-in' }).onfinish = () => { f.remove(); last.style.visibility = ''; };
+    }, 900);
+  }
+  const lob = $(me ? 'lobbyY' : 'lobbyO');
+  lob.classList.add('glow'); setTimeout(() => lob.classList.remove('glow'), 2000);
+  if (me && navigator.vibrate) navigator.vibrate([60, 40, 60]);
+}
+
+$('create').onclick = () => { $('err').textContent = ''; send({ t: 'create' }); };
+$('joinBtn').onclick = () => {
+  const code = $('join').value.toUpperCase().trim(), s = saved();
+  $('err').textContent = '';
+  send({ t: 'join', code, token: s && s.code === code ? s.token : undefined });
+};
+$('bid').onclick = () => { if (sel !== null) { send({ t: 'bid', coin: sel }); $('bid').disabled = true; } };
+$('again').onclick = () => { localStorage.removeItem('cb'); location.reload(); };
+$('share').onclick = async () => {
+  const url = location.origin + '/?c=' + st.code;
+  try {
+    if (navigator.share) await navigator.share({ title: '111 Classic', text: 'Join my game! Code: ' + st.code, url });
+    else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied!'; }
+  } catch (e) {}
+};
+
+// Countdown inside your coin, and the turn-timer ring
+setInterval(() => {
+  if (!st || st.phase === 'waiting') return;
+  const left = Math.max(0, deadline - Date.now()), n = Math.ceil(left / 1000);
+  const tm = document.querySelector('#cY .tm');
+  if (tm) {
+    tm.textContent = String(n).padStart(2, '0');
+    $('cY').style.setProperty('--p', (Math.min(1, left / (st.total || 10000)) * 100) + '%');
+    $('cY').classList.toggle('low', left < 3500);
+  }
+  const nx = $('nx'); if (nx) nx.textContent = n;
+}, 100);
+
+connect();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script></body></html>
