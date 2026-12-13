@@ -8,7 +8,7 @@ const BID_MS = process.env.BID_MS !== undefined ? +process.env.BID_MS : 10000;
 const PAUSE_MS = process.env.PAUSE_MS !== undefined ? +process.env.PAUSE_MS : 10000;
 const ROUNDS = 21, MAX_SKIPS = 4;      // 5th skip ends the game
 const START_PURSE = 111, MIN_COIN = 1, MAX_COIN = 10;
-const WIN_TOKENS = 11;                 // an eliminated player with 11+ tokens still wins
+const WIN_TOKENS = 11;                 // the first player to win 11 tokens wins at once
 const rooms = new Map();
 
 const T = { html: 'text/html; charset=utf-8', png: 'image/png', json: 'application/json' };
@@ -102,14 +102,18 @@ function resolve(room) {
   room.last = { round: room.round, winner: w, bid: room.bids[w], tie };
   room.first = tie ? f : s;
   room.bids = [null, null];
+  if (room.players[w].tokens >= WIN_TOKENS) return endGame(room, null); // 11 tokens end the game immediately
 
-  // Purse run-out: one purse is empty, the other still has money.
-  // The player with money takes the remaining tokens, paying 1 from their purse for each one.
+  // Purse run-out: as soon as a purse is empty the game ends.
+  // If the other player still has money, they take the remaining tokens, paying 1 from their purse for each one.
+  // If both purses are empty, the tokens are compared as they stand (equal tokens is a draw).
   const [a, b] = room.players;
-  if ((a.purse > 0) !== (b.purse > 0)) {
-    const rich = a.purse > 0 ? a : b;
-    const take = Math.min(ROUNDS - room.round, rich.purse);
-    rich.tokens += take; rich.purse -= take;
+  if (a.purse <= 0 || b.purse <= 0) {
+    if ((a.purse > 0) !== (b.purse > 0)) {
+      const rich = a.purse > 0 ? a : b;
+      const take = Math.min(ROUNDS - room.round, rich.purse);
+      rich.tokens += take; rich.purse -= take;
+    }
     return endGame(room, null);
   }
   if (room.round >= ROUNDS) return endGame(room, null);
@@ -123,7 +127,7 @@ function endGame(room, elim) {
   const [a, b] = room.players;
   if (elim !== null) {
     const out = room.players[elim], opp = room.players[1 - elim];
-    if (out.tokens >= WIN_TOKENS) room.over = { winner: elim, elim };       // 11+ tokens: still wins
+    if (out.tokens >= WIN_TOKENS) room.over = { winner: elim, elim };       // safety net: can't happen now, the game already ended at 11 tokens
     else if (opp.tokens === 0) room.over = { draw: true, elim };            // opponent has no tokens: draw
     else room.over = { winner: 1 - elim, elim };
   } else {
