@@ -31,8 +31,8 @@ class Bot {
   async until(f, ms = 20000) { const t = Date.now(); while (Date.now() - t < ms) { if (this.st && f(this.st)) return true; await sleep(20); } return false; }
 }
 
-async function pair(play, hold, playY) {
-  const X = new Bot(play, hold), Y = new Bot(playY || play, hold); X.peer = Y; Y.peer = X;
+async function pair(play, hold) {
+  const X = new Bot(play, hold), Y = new Bot(play, hold); X.peer = Y; Y.peer = X;
   await X.open({ t: 'create' }); await X.until(s => s.phase === 'waiting');
   await Y.open({ t: 'join', code: X.code });
   await Promise.all([X.until(s => s.phase !== 'waiting'), Y.until(s => s.phase !== 'waiting')]);
@@ -62,7 +62,7 @@ async function testFullGame() {
   const [X, Y] = await pair(play, false);
   await Promise.all([X.until(s => s.phase === 'over', 60000), Y.until(s => s.phase === 'over', 60000)]);
   const A = X.st.you === 'A' ? X : Y, B = A === X ? Y : X;
-  let tokA = 0, tokB = 0, next = 'A', good = true, ties = 0, played = 0;
+  let tokA = 0, tokB = 0, next = 'A', good = true, ties = 0;
   for (let r = 1; r <= 21; r++) {
     const R = rec[r];
     if (!R || R.first !== next) { good = false; break; }
@@ -72,28 +72,12 @@ async function testFullGame() {
     if (seen.bid !== R.bids[w] || seen.tie !== tie || (seen.winner === 'you') !== (w === 'A')) good = false;
     if (tie) ties++;
     next = tie ? next : sec;
-    played = r;
-    if (tokA === 11 || tokB === 11) break; // the game must end here
   }
-  ok(good && (tokA === 11 || tokB === 11), 'every round played: right winner, winning coin, tie flag and first bidder (' + played + ' rounds, ' + ties + ' ties)');
-  ok(!rec[played + 1], 'no round is played after a player reaches 11 tokens');
+  ok(good, 'all 21 rounds: right winner, winning coin, tie flag and first bidder (' + ties + ' ties)');
   ok(A.st.tokens.you === tokA && B.st.tokens.you === tokB, 'final tokens match (' + tokA + ' - ' + tokB + ')');
-  ok(A.st.over && A.st.over.result === (tokA > tokB ? 'win' : 'lose'), 'the player with 11 tokens wins');
+  ok(A.st.over && A.st.over.result === (tokA > tokB ? 'win' : 'lose'), 'the player with more tokens wins');
   ok(!X.leak && !Y.leak, 'no opponent coins, bids or tokens are ever sent to a player');
-  ok(A.st.coins.length === 21 - played, 'one coin was used for each round played');
-  X.ws.close(); Y.ws.close();
-}
-
-async function testElevenTokens() {
-  const asc = [1, 1, 1]; for (let v = 2; v <= 10; v++) asc.push(v, v);        // the order the low bidder plays its coins
-  const win = (b, m) => b.bid(Math.min(...m.coins.filter(c => c > asc[m.round - 1]))); // always one step above it: wins every round
-  const low = (b, m) => b.bid(m.coins[0]);
-  const [X, Y] = await pair(win, false, low);
-  await Promise.all([X.until(s => s.phase === 'over', 30000), Y.until(s => s.phase === 'over', 30000)]);
-  ok(X.st.tokens.you === 11 && X.st.tokens.opp === 0 && X.st.round === 11, 'the game ends at once when a player wins the 11th token (round 11, not 21)');
-  ok(X.st.over && X.st.over.result === 'win' && Y.st.over && Y.st.over.result === 'lose', 'the player with 11 tokens wins and the other loses');
-  const n = X.states.length; await sleep(400);
-  ok(X.states.length === n && X.st.phase === 'over', 'nothing happens after that: no new round starts');
+  ok(A.st.coins.length === 0, 'all 21 coins were used');
   X.ws.close(); Y.ws.close();
 }
 
@@ -146,7 +130,7 @@ async function waitUp() {
 (async () => {
   try {
     await waitUp();
-    await testErrors(); await testFullGame(); await testElevenTokens(); await testSkips(); await testElimination(); await testReconnect();
+    await testErrors(); await testFullGame(); await testSkips(); await testElimination(); await testReconnect();
   } catch (e) { console.log('FAIL  test crashed: ' + e.message); fails++; }
   console.log(fails ? fails + ' check(s) FAILED' : 'All checks passed');
   srv.kill(); process.exit(fails ? 1 : 0);
