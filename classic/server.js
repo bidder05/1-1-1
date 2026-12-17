@@ -34,7 +34,9 @@ const newCode = () => {
   do { c = ''; for (let i = 0; i < 4; i++) c += abc[crypto.randomInt(abc.length)]; } while (rooms.has(c));
   return c;
 };
-const newPlayer = ws => ({ token: crypto.randomUUID(), ws, purse: START_PURSE, tokens: 0, skips: 0, shown: 0 });
+const newPlayer = ws => ({ token: crypto.randomUUID(), ws, purse: START_PURSE, shownPurse: START_PURSE, tokens: 0, reached: [], skips: 0, shown: 0 });
+// shownPurse: the purse as it stood when the last round ended (what the opponent's battery is based on).
+// reached[k]: the round in which this player won their (k+1)th token (used when tokens are equal at the end).
 
 // What one player is allowed to see. The opponent's purse, coin and bid are never included.
 function view(room, me) {
@@ -46,8 +48,9 @@ function view(room, me) {
     purse: me.purse,
     maxCoin: Math.min(MAX_COIN, me.purse),   // biggest coin this player can still use
     tokens: { you: me.tokens, opp: o.tokens },
-    // Opponent's purse is shown only as a battery: rounded to 10% and a colour level, never the exact amount
-    battery: { pct: Math.round(o.purse / START_PURSE * 10) * 10, level: o.purse >= 70 ? 'g' : o.purse >= 30 ? 'y' : 'r' },
+    // Opponent's purse is shown only as a battery (rounded to 10% and a colour level, never the exact amount),
+    // and it only changes when a round ends, so it can't give away a bid that is still hidden.
+    battery: { pct: Math.round(o.shownPurse / START_PURSE * 10) * 10, level: o.shownPurse >= 70 ? 'g' : o.shownPurse >= 30 ? 'y' : 'r' },
     skips: { you: me.shown, opp: o.shown }, maxSkips: MAX_SKIPS,
     first: room.first === i ? 'you' : 'opp',
     turn: bidding ? (room.turn === i ? 'you' : 'opp') : null,
@@ -57,7 +60,7 @@ function view(room, me) {
   if (room.last) v.last = { round: room.last.round, winner: room.last.winner === i ? 'you' : 'opp', bid: room.last.bid, tie: room.last.tie };
   if (room.phase === 'over') {
     const r = room.over;
-    v.over = { result: r.draw ? 'draw' : r.winner === i ? 'win' : 'lose', elim: r.elim === undefined ? null : r.elim === i ? 'you' : 'opp' };
+    v.over = { result: r.draw ? 'draw' : r.winner === i ? 'win' : 'lose', elim: r.elim === undefined ? null : r.elim === i ? 'you' : 'opp', tiebreak: !!r.tiebreak };
   }
   return v;
 }
@@ -97,8 +100,8 @@ function place(room, who, coin) {
 function resolve(room) {
   const f = room.first, s = 1 - f, tie = room.bids[f] === room.bids[s];
   const w = room.bids[f] >= room.bids[s] ? f : s; // a tie goes to the first bidder
-  room.players[w].tokens++;
-  room.players.forEach(p => { p.shown = p.skips; }); // skip counters change only when a round is complete
+  room.players[w].tokens++; room.players[w].reached.push(room.round);
+  room.players.forEach(p => { p.shown = p.skips; p.shownPurse = p.purse; }); // skip counters and the opponent's battery change only when a round is complete
   room.last = { round: room.round, winner: w, bid: room.bids[w], tie };
   room.first = tie ? f : s;
   room.bids = [null, null];
@@ -106,12 +109,13 @@ function resolve(room) {
 
   // Purse run-out: as soon as a purse is empty the game ends.
   // If the other player still has money, they take the remaining tokens, paying 1 from their purse for each one.
-  // If both purses are empty, the tokens are compared as they stand (equal tokens is a draw).
+  // If both purses are empty, the tokens are compared as they stand (equal tokens: the player who reached that number first wins).
   const [a, b] = room.players;
   if (a.purse <= 0 || b.purse <= 0) {
     if ((a.purse > 0) !== (b.purse > 0)) {
       const rich = a.purse > 0 ? a : b;
       const take = Math.min(ROUNDS - room.round, rich.purse);
+      for (let k = 1; k <= take; k++) rich.reached.push(room.round + k); // these tokens come after every round played
       rich.tokens += take; rich.purse -= take;
     }
     return endGame(room, null);
@@ -123,7 +127,7 @@ function resolve(room) {
 }
 function endGame(room, elim) {
   clearTimeout(room.timer); room.phase = 'over'; room.turn = null;
-  room.players.forEach(p => { p.shown = p.skips; });
+  room.players.forEach(p => { p.shown = p.skips; p.shownPurse = p.purse; });
   const [a, b] = room.players;
   if (elim !== null) {
     const out = room.players[elim], opp = room.players[1 - elim];
@@ -131,7 +135,11 @@ function endGame(room, elim) {
     else if (opp.tokens === 0) room.over = { draw: true, elim };            // opponent has no tokens: draw
     else room.over = { winner: 1 - elim, elim };
   } else {
-    room.over = a.tokens === b.tokens ? { draw: true } : { winner: a.tokens > b.tokens ? 0 : 1 };
+    if (a.tokens !== b.tokens) room.over = { winner: a.tokens > b.tokens ? 0 : 1 };
+    else {                                   // equal tokens (both purses are empty): the player who reached that number first wins
+      const n = a.tokens, ra = a.reached[n - 1], rb = b.reached[n - 1];
+      room.over = n > 0 && ra !== rb ? { winner: ra < rb ? 0 : 1, tiebreak: true } : { draw: true };
+    }
   }
   broadcast(room);
 }

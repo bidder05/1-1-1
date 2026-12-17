@@ -80,6 +80,8 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
 #end{position:fixed;inset:0;z-index:4;background:rgba(5,6,8,.84);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .4s}
 #card{width:100%;max-width:340px;padding:30px 24px;display:flex;flex-direction:column;gap:12px;background-color:#12151c}
 #endMsg{font-size:64px;margin:0}
+#endMsg.w{background-image:linear-gradient(#E3F4FF,#7CC4F5 62%,#2E7DB8)}
+#endMsg.l{background-image:linear-gradient(#F3A3A8,#C42E3A 58%,#8E1722)}
 .purse{display:flex;flex-direction:column;align-items:center;gap:2px}
 .purse .pl{font:600 8.5px/1.3 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C9A25A}
 .purse b{font:600 26px/1 'Cormorant Garamond',Georgia,serif}
@@ -110,7 +112,7 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
   <button id="joinBtn" class="gold ghost">Join game</button>
   <p id="err" class="err"></p>
   <details class="panel"><summary>How to play</summary>
-    Each round, one token is up for grabs. Secretly pick a coin from 1 to 10 to bid. The higher coin wins the token. You can use the same coin again and again, but you only have a purse of 111, and you can't use a coin bigger than what is left in it. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, a 1 is played and it counts as a skip. A 5th skip loses the game. If one purse runs out first, the other player takes the remaining tokens, paying 1 from their purse for each one. The first player to win 11 tokens wins the game at once. If nobody gets there, the most tokens after round 21 wins.
+    Each round, one token is up for grabs. Secretly pick a coin from 1 to 10 to bid. The higher coin wins the token. You can use the same coin again and again, but you only have a purse of 111, and you can't use a coin bigger than what is left in it. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, a 1 is played and it counts as a skip. A 5th skip loses the game. If one purse runs out first, the other player takes the remaining tokens, paying 1 from their purse for each one. The first player to win 11 tokens wins the game at once. If nobody gets there, the player with more tokens wins. If the tokens are equal, the player who reached that number first wins.
   </details>
   <p class="dim" style="margin-top:22px"><a href="/privacy" style="color:#C9A25A">Privacy policy</a></p>
 </section>
@@ -244,8 +246,10 @@ function draw() {
   $('end').hidden = !o;
   if (o) {
     $('endMsg').textContent = o.result === 'win' ? 'Victory' : o.result === 'lose' ? 'Defeat' : 'Draw';
+    $('endMsg').className = 'gt ' + (o.result === 'win' ? 'w' : o.result === 'lose' ? 'l' : ''); // Victory light blue, Defeat red
     $('endSub').textContent = (o.elim ? (o.elim === 'you' ? 'You reached 5 skips. ' : 'Your opponent reached 5 skips. ') : '') +
-      'Final tokens: You ' + st.tokens.you + ' – Party ' + st.tokens.opp;
+      'Final tokens: You ' + st.tokens.you + ' – Party ' + st.tokens.opp +
+      (o.tiebreak ? '. ' + (o.result === 'win' ? 'You' : 'Your opponent') + ' reached ' + st.tokens.you + ' first.' : '');
   }
 }
 
