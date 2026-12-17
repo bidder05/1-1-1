@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const BID_MS = +process.env.BID_MS || 10000, PAUSE_MS = +process.env.PAUSE_MS || 10000, ROUNDS = 21, MAX_SKIPS = 4;
+const BID_MS = +process.env.BID_MS || 10000, PAUSE_MS = +process.env.PAUSE_MS || 10000, ROUNDS = 21, MAX_SKIPS = 4, WIN_TOKENS = 11; // the first player to win 11 tokens wins at once
 const rooms = new Map();
 
 const T = { html: 'text/html; charset=utf-8', png: 'image/png', json: 'application/json' };
@@ -95,7 +95,7 @@ function resolve(room) {
   room.last = { round: room.round, winner: w, bid: room.bids[w], tie }; // only the winning coin is revealed
   room.first = tie ? f : s; // next round: the other player bids first, unless it was a tie
   room.bids = [null, null];
-  if (room.round >= ROUNDS) return endGame(room, null);
+  if (room.players[w].tokens >= WIN_TOKENS || room.round >= ROUNDS) return endGame(room, null); // 11 tokens end the game immediately
   room.phase = 'between'; room.turn = null; room.deadline = Date.now() + PAUSE_MS; broadcast(room);
   room.timer = setTimeout(() => startRound(room), PAUSE_MS);
 }

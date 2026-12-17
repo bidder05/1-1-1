@@ -57,7 +57,7 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
 .coming{position:absolute;top:18px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .bigtk{position:relative;overflow:hidden;width:min(176px,100%);aspect-ratio:4/5;border-radius:18px;container-type:inline-size;background:linear-gradient(135deg,#FBF1D3,#C9A25A 28%,#7D5A26 52%,#E6C97F 74%,#8A6A2E);box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 46px rgba(201,162,90,.22),inset 0 0 0 1px rgba(255,255,255,.35)}
 .rv{position:absolute;z-index:2;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3CF,#8A6A2E);box-shadow:0 1px 2px rgba(0,0,0,.6)}
-.rv.a{left:7px;top:7px}.rv.b{right:7px;top:7px}.rv.c{left:7px;bottom:7px}.rv.d{right:7px;bottom:7px}
+.rv.tl{left:7px;top:7px}.rv.tr{right:7px;top:7px}.rv.bl{left:7px;bottom:7px}.rv.br{right:7px;bottom:7px}
 .bezel{position:absolute;inset:6px;border-radius:13px;background:linear-gradient(160deg,#F7E9C0,#C9A25A 50%,#F7E9C0);box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.45)}
 .inner{position:absolute;inset:5px;border-radius:9px;background:radial-gradient(120% 80% at 50% 20%,#232835,#0B0D12 72%);box-shadow:inset 0 4px 14px rgba(0,0,0,.8),0 0 0 1px rgba(201,162,90,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 6px}
 .inner::before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,162,90,.4);border-radius:5px;pointer-events:none}
@@ -80,6 +80,8 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
 #end{position:fixed;inset:0;z-index:4;background:rgba(5,6,8,.84);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .4s}
 #card{width:100%;max-width:340px;padding:30px 24px;display:flex;flex-direction:column;gap:12px;background-color:#12151c}
 #endMsg{font-size:64px;margin:0}
+#endMsg.w{background-image:linear-gradient(#E3F4FF,#7CC4F5 62%,#2E7DB8)}
+#endMsg.l{background-image:linear-gradient(#F3A3A8,#C42E3A 58%,#8E1722)}
 @keyframes pulse{50%{opacity:.65}}
 #fx{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .cf{position:absolute;width:8px;height:12px;border-radius:2px}
@@ -103,7 +105,7 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
   <button id="joinBtn" class="gold ghost">Join game</button>
   <p id="err" class="err"></p>
   <details class="panel"><summary>How to play</summary>
-    Each round, one token is up for grabs. Secretly pick one of your coins to bid. The higher coin wins the token, and every coin can be used only once. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, your smallest coin is played and it counts as a skip. A 5th skip loses the game. After round 21, the most tokens wins.
+    Each round, one token is up for grabs. Secretly pick one of your coins to bid. The higher coin wins the token, and every coin can be used only once. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, your smallest coin is played and it counts as a skip. A 5th skip loses the game. The first player to win 11 tokens wins the game at once.
   </details>
   <p class="dim" style="margin-top:22px"><a href="/privacy" style="color:#C9A25A">Privacy policy</a></p>
 </section>
@@ -133,7 +135,7 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
     </div>
     <div class="stage">
       <div class="coming" id="coming"></div>
-      <div class="bigtk"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><div class="bezel"><div class="inner" id="tkIn"></div></div></div>
+      <div class="bigtk"><i class="rv tl"></i><i class="rv tr"></i><i class="rv bl"></i><i class="rv br"></i><div class="bezel"><div class="inner" id="tkIn"></div></div></div>
     </div>
   </div>
   <div class="hand panel"><div class="grid" id="coins"></div></div>
@@ -235,6 +237,7 @@ function draw() {
   $('end').hidden = !o;
   if (o) {
     $('endMsg').textContent = o.result === 'win' ? 'Victory' : o.result === 'lose' ? 'Defeat' : 'Draw';
+    $('endMsg').className = 'gt ' + (o.result === 'win' ? 'w' : o.result === 'lose' ? 'l' : ''); // Victory light blue, Defeat red
     $('endSub').textContent = (o.elim ? (o.elim === 'you' ? 'You reached 5 skips. ' : 'Your opponent reached 5 skips. ') : '') +
       'Final tokens: You ' + st.tokens.you + ' – Party ' + st.tokens.opp;
   }
